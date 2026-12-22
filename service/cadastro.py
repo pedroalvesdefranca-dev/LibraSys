@@ -10,19 +10,20 @@ class Cadastramento_service:
     def validar(self,dicionario_dados):
 
         self.dados = dicionario_dados.copy()
+        self.formatar()
 
         try:
-            if not self.validacao.Verificar_Nome(self.dados["nome"].strip()):
+            if not self.validacao.Verificar_Nome(self.dados["nome"]):
                 return "error",1
-            if not self.validacao.Verificar_Sobrenome(self.dados["sobrenome"].strip()):
+            if not self.validacao.Verificar_Sobrenome(self.dados["sobrenome"]):
                 return "error",2
-            if not self.validacao.Verificar_Celular(self.dados["celular"].strip()):
+            if not self.validacao.Verificar_Celular(self.dados["celular"]):
                 return "error",3
-            if not self.validacao.Verificar_Email(self.dados["email"].strip()):
+            if not self.validacao.Verificar_Email(self.dados["email"]):
                 return "error",4
-            if not self.validacao.Verificar_Senha(self.dados["senha"].strip()):
+            if not self.validacao.Verificar_Senha(self.dados["senha"]):
                 return "error",5
-            if not self.validacao.Verificar_Senha_Repetida(self.dados["senha"].strip(),self.dados["confirmacao_senha"].strip()):
+            if not self.validacao.Verificar_Senha_Repetida(self.dados["senha"],self.dados["confirmacao_senha"]):
                 return "error",6 
         except Exception as e:
              print(e)
@@ -31,11 +32,20 @@ class Cadastramento_service:
         
         return self.salvar_dados()         
 
+    def formatar(self):
+        for chave in self.dados:
+            if chave!="senha" and chave!="confirmacao_senha":
+                    self.dados[f"{chave}"] = self.dados[f"{chave}"].strip()
+        
+        self.dados["sobrenome"] = " ".join(self.dados["sobrenome"].split()).lower()
+        self.dados["nome"] = self.dados["nome"].lower()
+
     def salvar_dados(self):
         try:
 
             nova_senha = self.criptografar.Criar_Hash(self.dados["senha"])
             self.id = self.matricula.gerar_matricula()
+            
             if not nova_senha:
                 print("criptograi")
                 return "error",8
@@ -49,7 +59,7 @@ class Cadastramento_service:
         
         try:
             self.banco.executar('''INSERT INTO CUSTOMERS (ID,SENHA,First_name,Last_name,Cellphone,Email,Registration_Date) 
-                        VALUES (?,?,?,?,?,?,DATE('now'));''',(self.id,nova_senha,self.dados["nome"].lower(),self.dados["sobrenome"].lower(),
+                        VALUES (?,?,?,?,?,?,DATE('now'));''',(self.id,nova_senha,self.dados["nome"],self.dados["sobrenome"],
                         self.dados["celular"],self.dados["email"]))
         except Exception as e:
             self.banco.desfazer()
@@ -68,13 +78,17 @@ class Regras_de_Validacao_Cadastro:
     
     def Verificar_Sobrenome(self,sobrenome):
         sobrenome=sobrenome.split()
+        
+        if not sobrenome:
+            return False
+        
         for nome in sobrenome:
             if not nome.isalpha():
                 return False
         return True    
     
     def Verificar_Celular(self,numero):
-        caracteres_indesejados=str.maketrans("","","().,-")
+        caracteres_indesejados=str.maketrans("",""," ()-")
         numero_limpo=numero.translate(caracteres_indesejados)
         if numero_limpo.isdigit():
             if len(numero_limpo)==11:

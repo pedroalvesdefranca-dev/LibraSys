@@ -1,3 +1,4 @@
+import customtkinter as ctk
 from database.connection import Banco
 from tools.tools import *
 from service.cadastro import *
@@ -13,7 +14,7 @@ class Aplicacao:
     def __init__(self):
         
         ############################################
-        self.janela = tk.Tk()
+        self.janela = ctk.CTk()
         self.janela.title("Biblioteca")
         self.janela.geometry("800x600") 
         #########################################
