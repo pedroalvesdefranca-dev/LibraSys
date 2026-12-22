@@ -1,9 +1,9 @@
 class Controller:
     
-    def __init__(self,telas,menu):
+    def __init__(self,telas,menu,cliente):
         self.telas = telas
         self.menu = menu
-        self.cliente = None
+        self.cliente = cliente
         
 
     def navegar(self, tela_alvo):

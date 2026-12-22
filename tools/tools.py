@@ -1,4 +1,5 @@
 import tkinter as tk
+import customtkinter as ctk
 from argon2 import PasswordHasher
 from datetime import datetime
 
@@ -52,51 +53,18 @@ class Gerardor_matricula:
             return False    
 
 class AreaRolavel:
-    
-    def __init__(self, janela):
+    def __init__(self, janela, fg_color=None, width=None, height=None):
+        kwargs = {}
+        if fg_color is not None:
+            kwargs["fg_color"] = fg_color
+        if width is not None:
+            kwargs["width"] = width
+        if height is not None:
+            kwargs["height"] = height
 
-        # Área que permite visualizar conteúdo maior que o espaço disponível
-        self.canvas = tk.Canvas(janela)
+        # Equivalente ao Canvas + Scrollbar + frame_interno
+        self.frame_rolavel = ctk.CTkScrollableFrame(janela, **kwargs)
+        self.frame_rolavel.pack(fill="both", expand=True)
 
-        # Barra responsável pela rolagem vertical
-        self.scrollbar = tk.Scrollbar(
-            janela,
-            orient="vertical",
-            command=self.canvas.yview
-        )
-
-         # Conecta a barra de rolagem ao Canvas
-        self.canvas.configure(
-            yscrollcommand=self.scrollbar.set
-        )
-
-        # Posiciona os dois widgets dentro do parent
-        self.scrollbar.pack(side="right", fill="y")
-        self.canvas.pack(side="left", fill="both", expand=True)
-
-        # Frame que receberá os widgets das telas
-        self.frame_interno = tk.Frame(self.canvas)
-
-        # Identificador do objeto window que o Canvas criou
-        self.id_janela = self.canvas.create_window(
-            (0, 0),
-            window=self.frame_interno,
-            anchor="nw"
-        )
-
-         # Atualiza a região de rolagem quando o conteúdo aumenta ou diminui
-        self.frame_interno.bind(
-            "<Configure>",
-            lambda e: self.canvas.configure(
-                scrollregion=self.canvas.bbox("all")
-            )
-        )
-
-        # Sincroniza a largura do Frame com o Canvas
-        self.canvas.bind(
-            "<Configure>",
-            lambda e: self.canvas.itemconfigure(
-                self.id_janela,
-                width=e.width
-    )
-)
+        # Alias caso queira manter compatibilidade com o nome antigo
+        

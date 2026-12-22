@@ -1,0 +1,87 @@
+import tkinter as tk
+import customtkinter as ctk
+from tools.tools import AreaRolavel
+
+class MenuPrincipal:
+    def __init__(self, janela):
+
+        # Frame Principal
+        self.frame = ctk.CTkFrame(janela)
+        
+        # Janela Lateral
+        self.sidebar = MenuAbalateral(self.frame)
+        
+        # Janela/Conteiner de Conteudo que alterna.
+        self.container = tk.Frame(self.frame)
+        
+        self.sidebar.mostrar()
+
+        self.container.pack(side="right", fill="both", expand=True)
+        
+        self.arearolavel = AreaRolavel(self.container)
+           
+    def mostrar(self):
+      # Mostrar Conteudos
+      self.frame.pack(fill="both", expand=True)
+
+
+    def ocultar(self):
+       # Ocultar Conteudos
+       self.frame.pack_forget()
+       
+class MenuAbalateral:
+   def __init__(self,janela):
+      
+      #frame sidebar
+      self.frame = ctk.CTkFrame(janela,fg_color="lightblue", width=200)
+      self.controlador = None
+      self.criar_widgets()
+
+   def criar_widgets(self):
+      #criação dos botões que controlam a alternancia entre telas do Menu
+      self.botao_inicio = self.criar_ctkbuttons(self.frame,"Inicio",lambda:self.acessar_tela("inicio"))
+      self.botao_acervo = self.criar_ctkbuttons(self.frame,"Acervo",lambda:self.acessar_tela("acervo"))
+      self.botao_emprestimo = self.criar_ctkbuttons(self.frame,"Emprestimos",lambda:self.acessar_tela("emprestimo"))
+      self.botao_configuracoes = self.criar_ctkbuttons(self.frame,"Configurações",lambda:self.acessar_tela("configuracoes"))
+      self.botao_sair = self.criar_ctkbuttons(self.frame,"Sair",self.sair)
+      self.botao_sair.configure(hover_color="#fca5a5",text_color="#450a0a")
+
+      # aplicação do gerenciador geometrico pack
+      self.botao_sair.pack(side="bottom", fill="x", padx=10, pady=(4, 12))
+      separador = ctk.CTkFrame(self.frame, height=1, fg_color="#27272a")
+      separador.pack(side="bottom", fill="x", padx=10, pady=(0, 8))
+
+      self.botao_inicio.pack(side="top", fill="x", padx=10, pady=3)
+      self.botao_acervo.pack(side="top", fill="x", padx=10, pady=3)
+      self.botao_emprestimo.pack(side="top", fill="x", padx=10, pady=3)
+      self.botao_configuracoes.pack(side="top", fill="x", padx=10, pady=3)
+            
+   
+   def criar_ctkbuttons(self,janela,texto,comando):
+      return ctk.CTkButton(
+        janela,
+        text=texto,
+        anchor="w",                 # alinha à esquerda como em sidebars
+        fg_color="transparent",     # sem silhueta em repouso
+        hover_color="#93c5fd",      # silhueta aparece no hover
+        text_color="#1e293b",
+        corner_radius=8,
+        height=38,
+        command=comando,
+    )    
+   
+   def acessar_tela(self,destino):
+      #troca de telas
+      print("a")
+      #self.controlador.navegar(destino)
+
+   def sair(self):
+      print("b")
+      #self.controlador.sair_menu() 
+
+   def mostrar(self):
+      self.frame.pack(side="left", fill="y")
+
+
+
+            
