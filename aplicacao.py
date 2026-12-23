@@ -30,17 +30,17 @@ class Aplicacao:
         formulario_cadastro = Formulario_cadastro(cadastramento_service,self.janela)
         finalizacao_cadastro = Finalizacao_cadastro(cadastramento_service,self.janela)
         tela_login = Login_view(login_service,self.janela)
-        menu = MenuPrincipal(self.janela)
-        inicio_menu = Tela_Inicio_Menu(menu.arearolavel.frame_rolavel,cliente)
+        menu = MenuPrincipal(self.janela,banco,cliente)
+        
         ######################################################
         Views = {
             "Login" : tela_login,
             "Formulario_cadastro" : formulario_cadastro,
             "Finalizacao_cadastro" : finalizacao_cadastro,
-            "Inicio_menu" : inicio_menu
         }
         #############################################
         self.controlador = Controller(Views,menu,cliente)
+        menu.control = self.controlador
         for view in Views.values():
             view.controlador = self.controlador
         

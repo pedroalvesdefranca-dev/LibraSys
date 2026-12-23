@@ -18,9 +18,10 @@ class Controller:
     
 
     def navegar_MenuPrincipal(self):
-        self.menu.mostrar()   
-        self.navegar("Inicio_menu") 
+        self.navegar(None)
+        self.menu.entrar()   
+         
 
-    def sair(self):
-        self.menu.ocultar()
+    def sair_MenuPrincipal(self):
+        self.cliente.resetar()
         self.navegar("Login")    

@@ -1,14 +1,19 @@
 import tkinter as tk
 import customtkinter as ctk
 from tools.tools import AreaRolavel
+from service.empretimo import Emprestimo_Service
+from service.avisos import Aviso_Service
+from service.tela_inicio import Inicio_Service
+from view.Menu.tela_inicio import Tela_Inicio_Menu
+from controller.menu_controller import Menu_Controller
 
 class MenuPrincipal:
-    def __init__(self, janela):
-
-        # Frame Principal
-        self.frame = ctk.CTkFrame(janela)
+    def __init__(self, janela,banco,cliente):
         
+        self.frame = ctk.CTkFrame(janela)
+        self.control = None
         # Janela Lateral
+        
         self.sidebar = MenuAbalateral(self.frame)
         
         # Janela/Conteiner de Conteudo que alterna.
@@ -19,7 +24,23 @@ class MenuPrincipal:
         self.container.pack(side="right", fill="both", expand=True)
         
         self.arearolavel = AreaRolavel(self.container)
-           
+
+        
+        
+       #instancias
+        self.banco = banco
+        self.cliente = cliente
+        emprestimo_service = Emprestimo_Service(self.banco)
+        avisos_service = Aviso_Service(self.banco) 
+        inicio_service =Inicio_Service(emprestimo_service,avisos_service)
+        tela_inicio = Tela_Inicio_Menu(self.arearolavel.frame_rolavel,self.cliente,inicio_service)
+        telas = {
+           "inicio" : tela_inicio
+        }   
+        self.controller = Menu_Controller(telas,self)
+        self.sidebar.controlador = self.controller
+        #############################
+         
     def mostrar(self):
       # Mostrar Conteudos
       self.frame.pack(fill="both", expand=True)
@@ -28,6 +49,14 @@ class MenuPrincipal:
     def ocultar(self):
        # Ocultar Conteudos
        self.frame.pack_forget()
+
+    def entrar(self):
+       self.mostrar()
+       self.controller.navegar("inicio")  
+
+    def sair(self):
+       self.ocultar()
+       self.control.sair_MenuPrincipal()   
        
 class MenuAbalateral:
    def __init__(self,janela):
@@ -77,7 +106,7 @@ class MenuAbalateral:
 
    def sair(self):
       print("b")
-      #self.controlador.sair_menu() 
+      self.controlador.sair_menu() 
 
    def mostrar(self):
       self.frame.pack(side="left", fill="y")

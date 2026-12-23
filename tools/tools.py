@@ -65,6 +65,4 @@ class AreaRolavel:
         # Equivalente ao Canvas + Scrollbar + frame_interno
         self.frame_rolavel = ctk.CTkScrollableFrame(janela, **kwargs)
         self.frame_rolavel.pack(fill="both", expand=True)
-
-        # Alias caso queira manter compatibilidade com o nome antigo
         
