@@ -2,6 +2,8 @@ import tkinter as tk
 import customtkinter as ctk
 from argon2 import PasswordHasher
 from datetime import datetime
+from PIL import Image
+from collections import OrderedDict
 
 class Criptografia:
     def __init__(self):
@@ -65,4 +67,54 @@ class AreaRolavel:
         # Equivalente ao Canvas + Scrollbar + frame_interno
         self.frame_rolavel = ctk.CTkScrollableFrame(janela, **kwargs)
         self.frame_rolavel.pack(fill="both", expand=True)
-        
+
+class GerenciadorImagens:
+
+    def carregar_imagem(self, caminho):
+        with Image.open(caminho) as imagem:
+            return imagem.convert("RGB").copy()
+
+    def redimensionar(self, imagem, tamanho):
+        return imagem.resize(
+            tamanho,
+            Image.Resampling.LANCZOS
+        )
+
+    def criar_miniatura(self, imagem, tamanho=(150,210)):
+        miniatura = imagem.copy()
+        miniatura.thumbnail(
+            tamanho,
+            Image.Resampling.LANCZOS
+        )
+        return miniatura    
+
+    def converter_formato(self, caminho, destino):
+        with Image.open(caminho) as imagem:
+            imagem.convert("RGB").save(destino, format="PNG")
+
+
+
+class CacheImagens:
+
+    def __init__(self, capacidade=50):
+        self.capacidade = capacidade
+        self.cache = OrderedDict()
+
+    def obter(self, chave):
+        if chave not in self.cache:
+            return None
+
+        self.cache.move_to_end(chave)
+        return self.cache[chave]
+
+    def armazenar(self, chave, imagem):
+        if chave in self.cache:
+            self.cache.move_to_end(chave)
+
+        self.cache[chave] = imagem
+
+        if len(self.cache) > self.capacidade:
+            self.cache.popitem(last=False)
+
+    def limpar(self):
+        self.cache.clear()    

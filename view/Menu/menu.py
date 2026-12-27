@@ -5,6 +5,7 @@ from service.empretimo import Emprestimo_Service
 from service.avisos import Aviso_Service
 from service.tela_inicio import Inicio_Service
 from view.Menu.tela_inicio import Tela_Inicio_Menu
+from view.Menu.acervo import Acervo_View
 from controller.menu_controller import Menu_Controller
 
 class MenuPrincipal:
@@ -23,7 +24,7 @@ class MenuPrincipal:
 
         self.container.pack(side="right", fill="both", expand=True)
         
-        self.arearolavel = AreaRolavel(self.container)
+        #self.arearolavel = AreaRolavel(self.container)
 
         
         
@@ -33,9 +34,11 @@ class MenuPrincipal:
         emprestimo_service = Emprestimo_Service(self.banco)
         avisos_service = Aviso_Service(self.banco) 
         inicio_service =Inicio_Service(emprestimo_service,avisos_service)
-        tela_inicio = Tela_Inicio_Menu(self.arearolavel.frame_rolavel,self.cliente,inicio_service)
+        tela_inicio = Tela_Inicio_Menu(self.container,self.cliente,inicio_service)
+        acervo = Acervo_View(self.container)
         telas = {
-           "inicio" : tela_inicio
+           "inicio" : tela_inicio,
+           "acervo" : acervo
         }   
         self.controller = Menu_Controller(telas,self)
         self.sidebar.controlador = self.controller
@@ -102,7 +105,7 @@ class MenuAbalateral:
    def acessar_tela(self,destino):
       #troca de telas
       print("a")
-      #self.controlador.navegar(destino)
+      self.controlador.navegar(destino)
 
    def sair(self):
       print("b")
