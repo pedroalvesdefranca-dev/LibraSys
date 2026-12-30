@@ -1,11 +1,12 @@
 import customtkinter as ctk
 from tools.tools import GerenciadorImagens
 from tools.tools import CacheImagens
-from pathlib import Path
+from pathlib import PureWindowsPath, Path
 
 class Acervo_View:
-    def __init__(self,janela):
+    def __init__(self,janela,service=None):
         self.frame = ctk.CTkFrame(janela)
+        self.service = service
         self.imagem = GerenciadorImagens()
         self.janela_detalhes = None
         self.janela_dicionario_informacoes = {}
@@ -48,7 +49,8 @@ class Acervo_View:
         pasta = Path(__file__).resolve().parent.parent.parent / "assets/capas"
         imagens = list(pasta.glob("*.jpg"))
         for  caminho in imagens:
-
+            
+            nome_arquivo = PureWindowsPath(caminho).name
             imagem = self.imagem.carregar_imagem(caminho)
             imagem = self.imagem.criar_miniatura(imagem)
 
@@ -64,7 +66,7 @@ class Acervo_View:
             )
 
             label.image = foto
-            label.bind("<Button-1>", lambda event, arquivo=caminho: self.abrir_detalhes(arquivo))
+            label.bind("<Button-1>", lambda event, arquivo=nome_arquivo: self.abrir_detalhes(arquivo))
             self.lista_widgets_livros.append(label)
             
     def configurar(self,event):
@@ -131,5 +133,12 @@ class Acervo_View:
             self.janela_dicionario_informacoes["caminho"] = livro
             self.texto = ctk.CTkLabel(self.janela_detalhes,text=f"{self.janela_dicionario_informacoes['caminho']}")
             self.texto.pack()
+    
     def atualizar_detalhes(self,livro):
+        print(livro)
         self.texto.configure(text=f"{livro}")       
+
+    def capturar(self,event):
+        # Ignora teclas de navegação para permitir apagar e mover o cursor
+        if event.keysym in ("BackSpace", "Delete", "Left", "Right"):
+            return

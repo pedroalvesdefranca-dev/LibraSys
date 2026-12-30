@@ -6,6 +6,7 @@ from service.avisos import Aviso_Service
 from service.tela_inicio import Inicio_Service
 from view.Menu.tela_inicio import Tela_Inicio_Menu
 from view.Menu.acervo import Acervo_View
+from view.Menu.configuracao import Configuracao_View
 from controller.menu_controller import Menu_Controller
 
 class MenuPrincipal:
@@ -36,9 +37,11 @@ class MenuPrincipal:
         inicio_service =Inicio_Service(emprestimo_service,avisos_service)
         tela_inicio = Tela_Inicio_Menu(self.container,self.cliente,inicio_service)
         acervo = Acervo_View(self.container)
+        configuracao = Configuracao_View(self.container)
         telas = {
            "inicio" : tela_inicio,
-           "acervo" : acervo
+           "acervo" : acervo,
+           "configuracoes" : configuracao
         }   
         self.controller = Menu_Controller(telas,self)
         self.sidebar.controlador = self.controller

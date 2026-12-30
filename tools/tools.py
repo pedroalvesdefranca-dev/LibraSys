@@ -4,6 +4,7 @@ from argon2 import PasswordHasher
 from datetime import datetime
 from PIL import Image
 from collections import OrderedDict
+from rapidfuzz import process, fuzz, utils
 
 class Criptografia:
     def __init__(self):
@@ -118,3 +119,30 @@ class CacheImagens:
 
     def limpar(self):
         self.cache.clear()    
+
+class MatcherService:
+    def __init__(self):
+        self.matcher = None
+        self.versao = 0
+
+    
+    def construir_matcher(self,acervo):
+        self.matcher = process.Matcher(
+            acervo,
+            scorer=fuzz.WRatio,
+            processor=utils.default_process
+        )
+    
+    def buscar(self, termo, limite=5, nota_minima=60):
+
+        if not self.matcher or not termo.strip():
+            return []
+
+        resultado = self.matcher.topk([termo], k=limite, score_cutoff=nota_minima)
+
+        encontrados = []
+        for indice in resultado.indices:
+            encontrados.append(indice)
+
+        return encontrados    
+         
