@@ -5,7 +5,7 @@ class Cadastramento_service:
         self.banco = banco
         self.criptografar = criptografar
         self.matricula = matricula
-        self.id = None
+        
     
     def validar(self,dicionario_dados):
 
@@ -57,9 +57,9 @@ class Cadastramento_service:
                 "mensagem": "DSA"
             }
             
-        self.id = self.matricula.gerar_matricula()
+        id = self.matricula.gerar_matricula()
             
-        if not self.id:
+        if not id:
             return {
                 "sucesso": False,
                 "erro": "Problema no gerador de Matricula",
@@ -70,7 +70,7 @@ class Cadastramento_service:
             sql = '''INSERT INTO CLIENTES (id,senha_hash,nome,sobrenome,celular,email,data_cadastro) 
                 VALUES (?,?,?,?,?,?,DATE('now'));'''
             
-            self.banco.executar(sql,(self.id,nova_senha,dados["nome"],dados["sobrenome"],
+            self.banco.executar(sql,(id,nova_senha,dados["nome"],dados["sobrenome"],
                         dados["celular"],dados["email"]))
         except Exception as e:
             self.banco.desfazer()
@@ -84,5 +84,5 @@ class Cadastramento_service:
         return {
                 "sucesso": True,
                 "erro": None,
-                "mensagem": "Cadastro Realizado com Sucesso"
+                "matricula": id
             }  

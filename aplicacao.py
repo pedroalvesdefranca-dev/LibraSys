@@ -40,7 +40,7 @@ class Aplicacao:
             "Finalizacao_cadastro" : finalizacao_cadastro,
         }
         #############################################
-        self.controlador = Controller(Views,menu,cliente)
+        self.controlador = Controller(Views,menu,cliente,cadastramento_service)
         menu.control = self.controlador
         for view in Views.values():
             view.controlador = self.controlador

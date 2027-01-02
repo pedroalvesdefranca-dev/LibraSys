@@ -1,9 +1,10 @@
 class Controller:
     
-    def __init__(self,telas,menu,cliente):
+    def __init__(self,telas,menu,cliente,service):
         self.telas = telas
         self.menu = menu
         self.cliente = cliente
+        self.cadastro_service = service
         
 
     def navegar(self, tela_alvo):
@@ -25,3 +26,15 @@ class Controller:
     def sair_MenuPrincipal(self):
         self.cliente.resetar()
         self.navegar("Login")    
+
+    def cadastrar_cliente(self,dados):
+        resultado = self.cadastro_service.validar(dados)
+        
+        if resultado["sucesso"]:
+            self.telas["Finalizacao_cadastro"].atualizar_label_matricula(resultado["matricula"])
+        
+        return resultado
+        
+        
+        
+        
