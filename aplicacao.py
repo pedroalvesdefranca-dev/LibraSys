@@ -23,14 +23,15 @@ class Aplicacao:
         gerador_matricula = Gerardor_matricula(banco)
         cliente = Cliente()
         ###########################################
-        validador = Regras_de_Validacao_Cadastro()
+        validador = Regras_de_Validacao_Dados()
         login_service = Login_service(banco,criptografia,cliente)
         cadastramento_service = Cadastramento_service(validador,banco,criptografia,gerador_matricula)
         #############################################################################################
         formulario_cadastro = Formulario_cadastro(cadastramento_service,self.janela)
         finalizacao_cadastro = Finalizacao_cadastro(cadastramento_service,self.janela)
         tela_login = Login_view(login_service,self.janela)
-        menu = MenuPrincipal(self.janela,banco,cliente)
+        menu = MenuPrincipal(self.janela,banco,cliente,criptografia)
+
         
         ######################################################
         Views = {

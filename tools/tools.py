@@ -10,13 +10,13 @@ class Criptografia:
     def __init__(self):
         self.ph=PasswordHasher()
 
-    def Criar_Hash(self,senha):
+    def criar_hash(self,senha):
         try:
             return self.ph.hash(senha)
         except Exception:
             return False
     
-    def Verficar_Hash(self,hash_senha,senha):
+    def verificar_hash(self,hash_senha,senha):
         try:
             return self.ph.verify(hash_senha, senha)
         except Exception:
@@ -123,9 +123,7 @@ class CacheImagens:
 class MatcherService:
     def __init__(self):
         self.matcher = None
-        self.versao = 0
-
-    
+        
     def construir_matcher(self,acervo):
         self.matcher = process.Matcher(
             acervo,
@@ -135,14 +133,65 @@ class MatcherService:
     
     def buscar(self, termo, limite=5, nota_minima=60):
 
-        if not self.matcher or not termo.strip():
+        if self.matcher is None or not termo.strip():
             return []
 
         resultado = self.matcher.topk([termo], k=limite, score_cutoff=nota_minima)
 
-        encontrados = []
-        for indice in resultado.indices:
-            encontrados.append(indice)
+        if resultado.indices.size == 0:
+            return []
+        
+        return resultado.indices.tolist()   
 
-        return encontrados    
-         
+class Regras_de_Validacao_Dados:
+    def __init__(self):
+        pass
+
+    def verificar_nome(self,nome):
+        nome = nome.split()
+        
+        if not nome:
+            return False
+        
+        for n in nome:
+            if not n.isalpha():
+                return False
+        return True    
+    
+    def verificar_sobrenome(self,sobrenome):
+        sobrenome=sobrenome.split()
+        
+        if not sobrenome:
+            return False
+        
+        for nome in sobrenome:
+            if not nome.isalpha():
+                return False
+        return True    
+    
+    def verificar_celular(self,numero):
+        caracteres_indesejados=str.maketrans("",""," ()-")
+        numero_limpo=numero.translate(caracteres_indesejados)
+        if numero_limpo.isdigit():
+            if len(numero_limpo)==11:
+                return True
+            else:
+                return False
+        else:
+            return False    
+    
+    def verificar_senha(self,senha):
+        if len(senha)>=6 :
+            return True
+        else:
+            return False
+        
+    def verificar_senha_repetida(self,senha,senha_repetida):
+        return senha_repetida==senha   
+        
+    def verificar_email(self,email):
+        if "@" in email:
+            return True
+        else:
+            return False
+                 

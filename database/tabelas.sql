@@ -1,41 +1,78 @@
-CREATE TABLE IF NOT EXISTS CUSTOMERS (
-    ID Varchar(15)  PRIMARY KEY,
-    SENHA Varchar(255) NOT NULL,
-    First_Name Varchar(255) NOT NULL,
-    Last_Name Varchar(255) NOT NULL,
-    Cellphone Varchar(255) NOT NULL,
-    Email Varchar(255) NOT NULL,
-    Registration_Date DATE NOT NULL
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS CLIENTES (
+    id VARCHAR(15) PRIMARY KEY,
+    senha_hash VARCHAR(255) NOT NULL,
+    nome VARCHAR(255) NOT NULL,
+    sobrenome VARCHAR(255) NOT NULL,
+    celular VARCHAR(20) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    data_cadastro DATE NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS BOOKS (
-   Codigo INTEGER PRIMARY KEY AUTOINCREMENT,
-   Name Varchar(255) NOT NULL,
-   volume Varchar(255) not NULL,
-   genero Varchar(255) not NULL,
-   autor Varchar(255) not NULL,
-   editora Varchar(255) not NULL,
-   rastreio Varchar(255) not NULL
+CREATE TABLE IF NOT EXISTS LIVROS (
+    codigo INTEGER PRIMARY KEY AUTOINCREMENT,
+    titulo VARCHAR(255) NOT NULL,
+    volume VARCHAR(255),
+    genero VARCHAR(255) NOT NULL,
+    autor VARCHAR(255) NOT NULL,
+    editora VARCHAR(255) NOT NULL,
+    arquivo_capa VARCHAR(255) NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS EMPRESTIMOS(
-    EMPRESTIMO_ID INTEGER PRIMARY KEY,
-    ID not NULL,
-    Codigo not NULL,
-    Data_emprestimo datetime not NULL, 
-    Data_devolução datetime Check (Data_devolução>Data_emprestimo OR Data_devolução IS NULL),
-    Status Varchar(255) not NULL,
-    CONSTRAINT fk_id FOREIGN KEY (ID) REFERENCES CUSTOMERS(ID),
-    CONSTRAINT fk_codigo FOREIGN KEY (Codigo) REFERENCES BOOKS(Codigo) 
+CREATE TABLE IF NOT EXISTS EMPRESTIMOS (
+    emprestimo_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cliente_id VARCHAR(15) NOT NULL,
+    livro_codigo INTEGER NOT NULL,
+
+    data_emprestimo DATETIME NOT NULL,
+    data_devolucao_prevista DATETIME NOT NULL,
+    data_devolucao_real DATETIME,
+
+    status VARCHAR(30) NOT NULL DEFAULT 'Ativo',
+
+    renovacoes_disponiveis INTEGER NOT NULL DEFAULT 2
+        CHECK (renovacoes_disponiveis >= 0),
+
+    renovacoes_realizadas INTEGER NOT NULL DEFAULT 0
+        CHECK (renovacoes_realizadas >= 0),
+
+    CONSTRAINT ck_emprestimo_datas
+        CHECK (data_devolucao_prevista > data_emprestimo),
+
+    CONSTRAINT ck_devolucao_real
+        CHECK (
+            data_devolucao_real IS NULL
+            OR data_devolucao_real >= data_emprestimo
+        ),
+
+    CONSTRAINT fk_emprestimos_cliente
+        FOREIGN KEY (cliente_id) REFERENCES CLIENTES(id),
+
+    CONSTRAINT fk_emprestimos_livro
+        FOREIGN KEY (livro_codigo) REFERENCES LIVROS(codigo)
 );
 
-CREATE TABLE IF NOT EXISTS AVISOS(
-    Titulo TEXT not NULL,
-    Conteudo TEXT not NULL,
-    Data DATE NOT NULL
+CREATE TABLE IF NOT EXISTS AVISOS (
+    aviso_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    titulo TEXT NOT NULL,
+    conteudo TEXT NOT NULL,
+    data_publicacao DATE NOT NULL,
+    ativo INTEGER NOT NULL DEFAULT 1
+        CHECK (ativo IN (0, 1))
 );
 
-CREATE TABLE IF NOT EXISTS CONTADOR_MATRICULA(
+CREATE TABLE IF NOT EXISTS CONTADOR_MATRICULA (
     ano INTEGER PRIMARY KEY,
     ultimo_numero INTEGER NOT NULL
-)
+        CHECK (ultimo_numero >= 0)
+);
+
+CREATE INDEX IF NOT EXISTS idx_emprestimos_cliente
+    ON EMPRESTIMOS(cliente_id);
+
+CREATE INDEX IF NOT EXISTS idx_emprestimos_status
+    ON EMPRESTIMOS(status);
+
+CREATE INDEX IF NOT EXISTS idx_emprestimos_livro
+    ON EMPRESTIMOS(livro_codigo);

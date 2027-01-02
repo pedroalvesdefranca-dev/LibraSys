@@ -26,9 +26,9 @@ class Emprestimo_Service:
     
     def buscar_emprestimos_ativos(self, id_cliente):
             sql = """
-                SELECT Data_devolução
+                SELECT data_devolucao_real
                 FROM EMPRESTIMOS
-                WHERE ID = ? AND Status = ?
+                WHERE cliente_id = ? AND status = ?
             """
             return self.banco.buscar_all(sql, (id_cliente, "Ativo"))      
     

@@ -9,26 +9,48 @@ class Login_service:
         self.cliente = cliente
         
     def verificar(self,dicionario_dados):
-        self.dados = dicionario_dados.copy()
+        dados = dicionario_dados.copy()
             
         try:
-            if not len(self.dados["matricula"].strip())==11:
-                return "error",1
+            if not len(dados["matricula"].strip())==11:
+                return {
+                "sucesso": False,
+                "erro": "Senha Invalida",
+                "mensagem": "Usuario/Senha invalido(s)"
+            }  
                 
-            resultado = self.banco.buscar_one("SELECT SENHA FROM CUSTOMERS WHERE ID=?",(self.dados["matricula"],))
+            resultado = self.banco.buscar_one("SELECT senha_hash FROM CLIENTES WHERE id=?",(dados["matricula"],))
                 
             if resultado == None:
-                return "error",1
+                return {
+                "sucesso": False,
+                "erro": "Id invalido",
+                "mensagem": "Usuario/Senha invalido(s)"
+            }  
     
-            senha_correta = self.criptografar.Verficar_Hash(resultado[0],self.dados["senha"])
+            senha_correta = self.criptografar.verificar_hash(resultado[0],dados["senha"])
             
             if senha_correta:
-                informacoes = self.banco.buscar_one("SELECT First_Name, Last_Name, Cellphone, Email FROM CUSTOMERS WHERE ID=?",(self.dados["matricula"],))
-                self.cliente.atualizar(self.dados["matricula"],informacoes[0],informacoes[1],informacoes[2],informacoes[3]) 
-                return "pass",0
+                sql = "SELECT nome, sobrenome, celular, email FROM CLIENTES WHERE id=?"
+                informacoes = self.banco.buscar_one(sql,(dados["matricula"],))
+                self.cliente.atualizar(dados["matricula"],informacoes[0],informacoes[1],informacoes[2],informacoes[3]) 
+                return {
+                "sucesso": True,
+                "erro": None,
+                "mensagem": "Usuario e Senha Validos"
+            }  
             
             else:
-                return "error",1
+                return {
+                "sucesso": False,
+                "erro": "Senha Incorreta",
+                "mensagem": "Usuario/Senha invalido(s)"
+            }  
                 
         except Exception as e:
-            return "error",2   
+            print(e)
+            return {
+                "sucesso": False,
+                "erro": "Problema no gerador de Matricula",
+                "mensagem": "ERRO INESPERADO"
+            }     

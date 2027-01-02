@@ -5,7 +5,7 @@ class Aviso_Service:
 
     def buscar_avisos(self):
         sql = """
-            SELECT Titulo, Conteudo, Data
+            SELECT titulo, conteudo, data_publicacao
             FROM AVISOS
         """
         return self.banco.buscar_all(sql)

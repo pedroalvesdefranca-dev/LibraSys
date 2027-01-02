@@ -9,108 +9,80 @@ class Cadastramento_service:
     
     def validar(self,dicionario_dados):
 
-        self.dados = dicionario_dados.copy()
-        self.formatar()
+        dados = dicionario_dados.copy()
 
-        try:
-            if not self.validacao.Verificar_Nome(self.dados["nome"]):
-                return "error",1
-            if not self.validacao.Verificar_Sobrenome(self.dados["sobrenome"]):
-                return "error",2
-            if not self.validacao.Verificar_Celular(self.dados["celular"]):
-                return "error",3
-            if not self.validacao.Verificar_Email(self.dados["email"]):
-                return "error",4
-            if not self.validacao.Verificar_Senha(self.dados["senha"]):
-                return "error",5
-            if not self.validacao.Verificar_Senha_Repetida(self.dados["senha"],self.dados["confirmacao_senha"]):
-                return "error",6 
-        except Exception as e:
-             print(e)
-             return "error",7
-             
+        self.formatar(dados)
+
+        validacoes = {
+                    "nome": self.validacao.verificar_nome,
+                    "sobrenome": self.validacao.verificar_sobrenome,
+                    "celular": self.validacao.verificar_celular,
+                    "email": self.validacao.verificar_email,
+                    "senha" : self.validacao.verificar_senha,
+                }
         
-        return self.salvar_dados()         
+        for campo,verificacao in validacoes.items():
+            if not verificacao(dados[f"{campo}"]):
+                return {
+                    "sucesso": False,
+                    "erro": f"{campo}_invalido",
+                    "mensagem": f"O campo {campo} informado é inválido."
+                }
 
-    def formatar(self):
-        for chave in self.dados:
+        if not self.validacao.verificar_senha_repetida(dados["senha"],dados["confirmacao_senha"]):
+            return {
+                    "sucesso": False,
+                    "erro": "confirmacao_invalido",
+                    "mensagem": f"Confirmacao Senha inválido."
+                }   
+        
+        return self.salvar_dados(dados)         
+
+    def formatar(self,dados):
+        for chave in dados:
             if chave!="senha" and chave!="confirmacao_senha":
-                    self.dados[f"{chave}"] = self.dados[f"{chave}"].strip()
+                    dados[f"{chave}"] = dados[f"{chave}"].strip()
         
-        self.dados["sobrenome"] = " ".join(self.dados["sobrenome"].split()).lower()
-        self.dados["nome"] = self.dados["nome"].lower()
+        dados["sobrenome"] = " ".join(dados["sobrenome"].split()).lower()
+        dados["nome"] = " ".join(dados["nome"].split()).lower()
 
-    def salvar_dados(self):
-        try:
+    def salvar_dados(self,dados):
 
-            nova_senha = self.criptografar.Criar_Hash(self.dados["senha"])
-            self.id = self.matricula.gerar_matricula()
+        nova_senha = self.criptografar.criar_hash(dados["senha"])
             
-            if not nova_senha:
-                print("criptograi")
-                return "error",8
-            if not self.id:
-                print("gerador")
-                return "error",8
-        
-        except Exception as e:
-            print(e)
-            return "error",8
+        if not nova_senha:
+            return {
+                "sucesso": False,
+                "erro": "senha_invalida",
+                "mensagem": "DSA"
+            }
+            
+        self.id = self.matricula.gerar_matricula()
+            
+        if not self.id:
+            return {
+                "sucesso": False,
+                "erro": "Problema no gerador de Matricula",
+                "mensagem": "ERRO INESPERADO"
+            }  
         
         try:
-            self.banco.executar('''INSERT INTO CUSTOMERS (ID,SENHA,First_name,Last_name,Cellphone,Email,Registration_Date) 
-                        VALUES (?,?,?,?,?,?,DATE('now'));''',(self.id,nova_senha,self.dados["nome"],self.dados["sobrenome"],
-                        self.dados["celular"],self.dados["email"]))
+            sql = '''INSERT INTO CLIENTES (id,senha_hash,nome,sobrenome,celular,email,data_cadastro) 
+                VALUES (?,?,?,?,?,?,DATE('now'));'''
+            
+            self.banco.executar(sql,(self.id,nova_senha,dados["nome"],dados["sobrenome"],
+                        dados["celular"],dados["email"]))
         except Exception as e:
             self.banco.desfazer()
-            print(e)
-            return "error",9
+            
+            return {
+                "sucesso": False,
+                "erro": "Problema no gerador de Matricula",
+                "mensagem": "ERRO INESPERADO NO BANCO DE DADOS"
+            }  
 
-        return "pass",self.id
-
-
-class Regras_de_Validacao_Cadastro:
-    def __init__(self):
-        pass
-
-    def Verificar_Nome(self,nome):
-        return nome.isalpha()
-    
-    def Verificar_Sobrenome(self,sobrenome):
-        sobrenome=sobrenome.split()
-        
-        if not sobrenome:
-            return False
-        
-        for nome in sobrenome:
-            if not nome.isalpha():
-                return False
-        return True    
-    
-    def Verificar_Celular(self,numero):
-        caracteres_indesejados=str.maketrans("",""," ()-")
-        numero_limpo=numero.translate(caracteres_indesejados)
-        if numero_limpo.isdigit():
-            if len(numero_limpo)==11:
-                return True
-            else:
-                return False
-        else:
-            return False    
-    
-    def Verificar_Senha(self,senha):
-        if len(senha)>=5:
-            return True
-        else:
-            return False
-        
-    def Verificar_Senha_Repetida(self,senha,senha_repetida):
-        return senha_repetida==senha   
-        
-    def Verificar_Email(self,email):
-        if "@" in email:
-            return True
-        else:
-            return False
-        
-
+        return {
+                "sucesso": True,
+                "erro": None,
+                "mensagem": "Cadastro Realizado com Sucesso"
+            }  

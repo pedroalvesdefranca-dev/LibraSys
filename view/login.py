@@ -79,21 +79,14 @@ class Login_view:
             "senha" : self.senha_input.get()
         }
 
-        situacao,codigo = self.service.verificar(dados)  
+        resultado = self.service.verificar(dados)  
 
-        if situacao=="error":
-            if codigo==1:
-                self.error_label.configure(text="Id/Senha incorreto",corner_radius=8, border_width=2,fg_color="red")
-                self.frame.after(3000,lambda:self.error_label.configure(text="",corner_radius=0, border_width=0, fg_color="transparent"))
-            elif codigo==2:
-                self.error_label.configure(text="Erro Inesperado tente novamente",corner_radius=8, border_width=2,fg_color="red")
-                self.frame.after(3000,lambda:self.error_label.configure(text="",corner_radius=0, border_width=0, fg_color="transparent"))  
-        
-        elif situacao=="pass" and codigo==0:
+        if resultado["sucesso"]:
             self.acessar_menu()
         else:
-            self.error_label.configure(text="Erro Inesperado tente novamente,33",corner_radius=8, border_width=2,fg_color="red")           
+            self.error_label.configure(text=f"{resultado["mensagem"]}",corner_radius=8, border_width=2,fg_color="red")           
             self.frame.after(3000,lambda:self.error_label.configure(text="",corner_radius=0, border_width=0, fg_color="transparent"))
+
 
     def acessar_menu(self):
         self.limpar_inputs()

@@ -21,21 +21,46 @@ class Acervo_View:
         self.criar_widgets()
 
     def criar_widgets(self):
-        self.titulo = ctk.CTkLabel(self.frame, text="Acervo")
+        self.criar_widget_saudacao()
+        self.criar_widget_acervo()
+    
+    def criar_widget_saudacao(self):
+            self.frame_saudacao = ctk.CTkFrame(
+                self.frame,
+                fg_color="#172554",
+                corner_radius=12
+            )
+            self.frame_saudacao.pack(fill="x", padx=20, pady=15)
+                  
+            titulo = ctk.CTkLabel(
+                self.frame_saudacao,
+                text="Acervo",
+                text_color="white",
+                font=("Arial", 24, "bold")
+            )  
+            titulo.pack(anchor="w", padx=20, pady=(20, 5))
+
+            subtitulo = ctk.CTkLabel(
+                self.frame_saudacao,
+                text="Consulte os Livros Diponíveis",
+                text_color="#DBEAFE"
+            )      
+            subtitulo.pack(anchor="w", padx=20, pady=(0, 20))
+    
+    def criar_widget_acervo(self):
         self.barra_busca = ctk.CTkEntry(
             self.frame,
             placeholder_text="Busque por Títulos de livros")
-        
+                
         self.area_imagens = ctk.CTkScrollableFrame(
-        self.frame,
-        height=200
-        )
-
-        self.titulo.pack(anchor="w", pady=10)
+            self.frame,
+            height=200
+            )
+        
         self.barra_busca.pack(anchor="w",fill="x", padx=20,pady=10)
         self.area_imagens.pack(fill="both", expand=True,padx=10,pady=10)
         self.exibir_livros()
-
+                
     def mostrar(self):
         self.ativa = True
         self.frame.pack(fill="both",expand=True)

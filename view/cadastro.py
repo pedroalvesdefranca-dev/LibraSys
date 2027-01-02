@@ -127,47 +127,14 @@ class Formulario_cadastro:
             "confirmacao_senha":self.confirmar_senha.get()
         }
         
-        situacao,codigo = self.service.validar(dados)
+        resultado = self.service.validar(dados)
 
-        if situacao=="error":
+        if resultado["sucesso"]:
+            self.ir_para_finalizacao()                    
 
-            if codigo == 1:
-                self.error_label.configure(text="Nome Invalido",corner_radius=8, border_width=2,fg_color="red")
-                self.frame.after(3000,lambda:self.error_label.configure(text="",corner_radius=0, border_width=0, fg_color="transparent")) 
-
-            elif codigo == 2:
-                 self.error_label.configure(text="Sobrenome Invalido",corner_radius=8, border_width=2,fg_color="red")
-                 self.frame.after(3000,lambda:self.error_label.configure(text="",corner_radius=0, border_width=0, fg_color="transparent"))  
-
-            elif codigo == 3:
-                self.error_label.configure(text="Celular Invalido",corner_radius=8, border_width=2,fg_color="red")
-                self.frame.after(3000,lambda:self.error_label.configure(text="",corner_radius=0, border_width=0, fg_color="transparent"))
-
-            elif codigo == 4:
-                self.error_label.configure(text="Email Invalido",corner_radius=8, border_width=2,fg_color="red")
-                self.frame.after(3000,lambda:self.error_label.configure(text="",corner_radius=0, border_width=0, fg_color="transparent")) 
-
-            elif codigo == 5:
-                self.error_label.configure(text="Senha Invalida",corner_radius=8, border_width=2,fg_color="red")
-                self.frame.after(3000,lambda:self.error_label.configure(text="",corner_radius=0, border_width=0, fg_color="transparent"))  
-
-            elif codigo == 6:
-                self.error_label.configure(text="Confirmação de senha Incorreta",corner_radius=8, border_width=2,fg_color="red")
-                self.frame.after(3000,lambda:self.error_label.configure(text="",corner_radius=0, border_width=0, fg_color="transparent")) 
-
-            elif codigo == 7:
-                self.error_label.configure(text="Erro Inesperado , 7",corner_radius=8, border_width=2,fg_color="red")  
-                self.frame.after(3000,lambda:self.error_label.configure(text="",corner_radius=0, border_width=0, fg_color="transparent"))
-
-            elif codigo == 8:
-                self.error_label.configure(text="Erro Inesperado , 8",corner_radius=8, border_width=2,fg_color="red")  
-                self.frame.after(3000,lambda:self.error_label.configure(text="",corner_radius=0, border_width=0, fg_color="transparent")) 
-            elif codigo == 9:
-                self.error_label.configure(text="Erro Inesperado , 9",corner_radius=8, border_width=2,fg_color="red")  
-                self.frame.after(3000,lambda:self.error_label.configure(text="",corner_radius=0, border_width=0, fg_color="transparent"))                       
-
-        elif situacao=="pass":
-            self.ir_para_finalizacao()
+        else:
+            self.error_label.configure(text = resultado["mensagem"],text_color="red")
+            self.frame.after(3000,lambda:self.error_label.configure(text = "", text_color="white"))
 
         
     def ir_para_finalizacao(self):

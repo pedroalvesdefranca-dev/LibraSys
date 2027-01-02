@@ -171,8 +171,7 @@ class Tela_Inicio_Menu:
 
    def atualizar_saudacao(self):
       nome = self.cliente.nome.title()
-      sobrenome = self.cliente.sobrenome.title()
-      self.titulo.configure(text = f"{self.saudacao_mensagem()}, {nome} {sobrenome}")
+      self.titulo.configure(text = f"{self.saudacao_mensagem()}, {nome}")
    
    def atualizar_emprestimos(self, dados):
 
